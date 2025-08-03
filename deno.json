@@ -1,0 +1,30 @@
+{
+  "exports": "./mod.ts",
+  "imports": {
+    "@takker/socket.io-light": "./mod.ts",
+    "@std/bytes": "jsr:@std/bytes@^1.0.6"
+  },
+  "license": "MIT",
+  "name": "@takker/socket.io-light",
+  "tasks": {
+    "check": {
+      "command": "deno fmt --check && deno lint && deno publish --dry-run",
+      "dependencies": [
+        "type-check",
+        "test"
+      ]
+    },
+    "coverage": "deno test --parallel --shuffle --coverage --no-check && deno coverage --html",
+    "doc": "deno doc --html mod.ts",
+    "fix": {
+      "command": "deno fmt && deno lint --fix && deno publish --dry-run --allow-dirty",
+      "dependencies": [
+        "type-check",
+        "test"
+      ]
+    },
+    "test": "deno test --doc --parallel --shuffle --no-check",
+    "type-check": "deno check --remote **/*.ts"
+  },
+  "version": "0.0.0"
+}
