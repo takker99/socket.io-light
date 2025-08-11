@@ -24,7 +24,7 @@ This project aims to significantly reduce bundle size compared to the official
 
 ### Event Handling (Native EventTarget)
 
-```typescript
+```ts ignore
 import { createSocket } from "@takker/socket.io-light";
 
 const socket = createSocket("ws://localhost:3000");
@@ -45,7 +45,7 @@ socket.addEventListener("custom-event", (event) => {
 
 ### Connection Management
 
-```typescript
+```ts ignore
 import { createSocket } from "@takker/socket.io-light";
 
 const socket = createSocket("ws://localhost:3000");
@@ -67,7 +67,7 @@ await socket.disconnect();
 
 ### Configuration
 
-```typescript
+```ts ignore
 import { createSocket } from "@takker/socket.io-light";
 
 const socket = createSocket("ws://localhost:3000", {
@@ -95,7 +95,7 @@ const socket = createSocket("ws://localhost:3000", {
 
 Full TypeScript support with strict typing:
 
-```typescript
+```ts ignore
 import {
   createSocket,
   type Socket,
@@ -174,15 +174,10 @@ deno task build    # Build bundle
 
 ```
 src/
-├── types/           # TypeScript definitions
-│   ├── index.ts     # Core interfaces
-│   ├── implementation.ts  # Implementation types
-│   ├── protocol.ts  # Protocol specific types
-│   └── testing.ts   # Test utilities
-├── core/           # Core implementation
-├── transports/     # WebSocket transport
-├── compression/    # Native compression
-└── utils/          # Utilities
+├── index.ts        # Core interfaces (was types/index.ts)
+├── implementation.ts  # Implementation types (was types/implementation.ts)
+├── protocol.ts     # Protocol specific types (was types/protocol.ts)
+└── testing.ts      # Test utilities (was types/testing.ts)
 ```
 
 ## Implementation Status
@@ -200,7 +195,7 @@ src/
 
 ### Event Handling
 
-```typescript ignore
+```ts ignore
 // Old (socket.io-client)
 socket.on("event", handler);
 socket.off("event", handler);
@@ -212,7 +207,7 @@ socket.removeEventListener("event", handler);
 
 ### Error Handling
 
-```typescript ignore
+```ts ignore
 // Old
 socket.on("connect_error", (error) => {});
 
@@ -224,7 +219,7 @@ socket.addEventListener("error", (event) => {
 
 ### Acknowledgments
 
-```typescript ignore
+```ts ignore
 // Same API for emitting with ack
 socket.emit("request", data, (response) => {
   console.log(response);

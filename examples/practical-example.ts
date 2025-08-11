@@ -4,7 +4,7 @@
  * Demonstrates how the type system works in practice.
  */
 
-import type { createSocket } from "../types/index.ts";
+import type { createSocket } from "../src/index.ts";
 
 /** client-to-server events */
 interface ClientToServerEvents {

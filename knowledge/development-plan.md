@@ -44,21 +44,21 @@ For detailed coding conventions, see
 
 ### Event Handling & Acknowledgments
 
-```typescript
+```ts ignore
 // Original socket.io-client
-socket.on('event', handler);
-socket.off('event', handler);
-socket.emit('event', data, (ack) => {
+socket.on("event", handler);
+socket.off("event", handler);
+socket.emit("event", data, (ack) => {
   // handle acknowledgment
 });
 
 // Light client - EventTarget + Promise-based acks
-socket.addEventListener('event', (event) => {
+socket.addEventListener("event", (event) => {
   // event.detail contains the event data
   console.log(event.detail);
 });
-socket.removeEventListener('event', handler);
-const ackData = await socket.emit('event', data);
+socket.removeEventListener("event", handler);
+const ackData = await socket.emit("event", data);
 
 // Type-safe version with generics
 interface Events {
@@ -66,22 +66,22 @@ interface Events {
   join: (room: string) => Promise<{ success: boolean }>;
 }
 
-const socket: Socket<Events, Events> = ...;
+const socket = {} as unknown as Socket<Events, Events>; // placeholder for docs
 
 // Strongly typed event listener
-socket.addEventListener('message', (event) => {
+socket.addEventListener("message", (event) => {
   // event.detail is typed as string
   console.log(event.detail);
 });
 
 // Return type inference from event map
-const result = await socket.emit('join', 'room1');
+const result = await socket.emit("join", "room1");
 // result is typed as { success: boolean }
 ```
 
 ### WebSocket Injection
 
-```typescript
+```ts ignore
 // Browser environment
 const socket = connect("ws://localhost:3000", options);
 
@@ -92,7 +92,7 @@ const socket = createSocket(ws, options);
 
 ### Pure Functions vs Classes
 
-```typescript
+```ts ignore
 // Instead of classes, use pure functions
 const encoded = encodePacket(packet);
 const packet = decodePacket(data);
@@ -102,7 +102,7 @@ const valid = validatePacket(packet);
 
 ### Compression
 
-```typescript
+```ts ignore
 // Use native compression APIs
 // No external compression libraries bundled
 ```
@@ -116,7 +116,7 @@ safety while maintaining compatibility with native `EventTarget` APIs.
 
 #### Generic Socket Class
 
-```typescript
+```ts ignore
 // Socket with type parameters for listen/emit events
 export declare class Socket<
   ListenEvents = DefaultEventMap,
@@ -139,7 +139,7 @@ export declare class Socket<
 
 #### Event Map Types
 
-```typescript
+```ts ignore
 // Default event map - no EventMap constraint needed
 export type DefaultEventMap = Record<string, (...args: unknown[]) => unknown>;
 
@@ -164,7 +164,7 @@ export type EmitEventReturnType<T, K extends EventNames<T>> = T[K] extends
 
 #### TypeScript Event Detail Mapping
 
-```typescript
+```ts ignore
 // Maps function parameters to CustomEvent detail type
 export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends
   (...args: infer P) => any ? P extends [] ? (event: CustomEvent<void>) => void
@@ -175,7 +175,7 @@ export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends
 
 ### Usage Example
 
-```typescript
+```ts ignore
 interface ClientToServerEvents {
   hello: (name: string) => void;
   join_room: (roomId: string) => Promise<{ success: boolean; message: string }>;
@@ -186,7 +186,10 @@ interface ServerToClientEvents {
   notification: (data: { type: "info"; content: string }) => void;
 }
 
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = ...;
+const socket = {} as unknown as Socket<
+  ServerToClientEvents,
+  ClientToServerEvents
+>; // placeholder
 
 // ✅ Type-safe listeners
 socket.addEventListener("welcome", (event) => {
@@ -254,7 +257,7 @@ const result = await socket.emit("join_room", "room123");
 
 ```
 socket.io-light/
-├── types/               # TypeScript type definitions
+├── src/                 # Type definitions (initial) & later implementation
 │   └── index.ts        # Core types, interfaces, and Socket class declaration
 ├── examples/           # Usage examples and demos
 │   ├── type-safety-example.ts    # Type safety demonstrations
@@ -268,7 +271,7 @@ socket.io-light/
 
 ### Current Implementation Status
 
-- **types/index.ts**: Complete type definitions with enhanced type safety
+- **src/index.ts**: Complete type definitions with enhanced type safety
 - **examples/**: Comprehensive usage examples demonstrating type features
 - **Core implementation**: Not yet started (Phase 2)
 

@@ -47,7 +47,7 @@ quality in Socket.IO Light Client development.
 - **any Type Restrictions**: Use sparingly, and always comment with
   `// deno-lint-ignore no-explicit-any`
 
-```typescript
+```ts ignore
 // ✅ Good example
 export type EventNames<T> = keyof T extends string ? keyof T : never;
 
@@ -70,7 +70,7 @@ function processData(data: any): any {
 - **Clear Constraints**: Use extends for proper type constraints
 - **Type Inference**: Leverage return type inference
 
-```typescript
+```ts ignore
 // ✅ Good example: Default types and generic constraints
 export declare class Socket<
   ListenEvents = DefaultEventMap,
@@ -89,7 +89,7 @@ export declare class Socket<
 - **Type Aliases**: For union types, function types, and complex type
   transformations
 
-```typescript
+```ts
 // ✅ Interface usage
 export interface SocketReservedEvents {
   connect: () => void;
@@ -148,7 +148,6 @@ export const compress = async (
 import { concat } from "@std/bytes";
 
 // ❌ Avoid: External library dependency
-import zlib from "some-compression-lib";
 ```
 
 ## Documentation Conventions
@@ -227,9 +226,9 @@ export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends // den
   directories
 
 ```
-types/
-├── index.ts              # Main type definition exports
-├── socket-events.ts      # Event-related types
+src/
+├── index.ts              # Main type definition exports (initially types only)
+├── socket-events.ts      # Event-related types (optional split)
 ├── transport.ts          # Transport-related types
 └── protocol.ts           # Protocol-related types
 
@@ -316,10 +315,10 @@ export const connect = async (url: string): Promise<Socket> => {
 - **Type Safety**: Maintain type safety in tests
 - **Mocking**: Test with WebSocket mocks
 
-```typescript
+```ts ignore
 // test/socket.test.ts
-import { assertEquals } from "https://deno.land/std@0.208.0/assert/mod.ts";
-import { createSocket } from "../types/index.ts";
+import { assertEquals } from "@std/assert/equals";
+import { createSocket } from "../src/index.ts";
 
 Deno.test("Socket type safety", async () => {
   interface TestEvents {
@@ -343,12 +342,12 @@ Deno.test("Socket type safety", async () => {
 - **Side Effect Avoidance**: Pure annotations
 - **Minimal Dependencies**: Restrict external library usage
 
-```typescript
+```ts ignore
 // ✅ Tree-shaking ready exports
-export { Socket } from "./socket.ts";
-export { connect, createSocket } from "./factory.ts";
-export { decodePacket, encodePacket } from "./protocol.ts";
-export type { Packet, SocketOptions } from "./types.ts";
+// export { Socket } from "./socket.ts";
+// export { connect, createSocket } from "./factory.ts";
+// export { decodePacket, encodePacket } from "./protocol.ts";
+// export type { Packet, SocketOptions } from "./types.ts";
 
 // ✅ Pure function annotation (for bundlers)
 /*#__PURE__*/ export const createPacket = (
@@ -368,7 +367,7 @@ export type { Packet, SocketOptions } from "./types.ts";
 - **Generic Inference**: Infer type parameters from arguments
 - **Conditional Types**: Use conditional types for complex type transformations
 
-```typescript
+```ts ignore
 // ✅ Type inference leveraged design
 export type EmitEventReturnType<T, K extends EventNames<T>> = T[K] extends
   (...args: any[]) => infer R ? R extends void ? void : Awaited<R>
@@ -385,7 +384,7 @@ const result = await socket.emit("join_room", "room123");
 - **Tagged Unions**: Use discriminated unions for error classification
 - **Result Type Pattern**: Improve error handling type safety
 
-```typescript
+```ts ignore
 // ✅ Tagged union type for error classification
 export type ConnectionResult =
   | { success: true; socket: Socket }
@@ -431,7 +430,7 @@ export const connectWithResult = async (
 
 ```bash
 # Type checking
-deno check types/index.ts
+deno check src/index.ts
 
 # Linting
 deno lint

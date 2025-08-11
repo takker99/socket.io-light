@@ -10,15 +10,15 @@ corresponding APIs in the original socket.io-client@4.8.1.
 ```
 Original socket.io-client/lib/
 ├── index.ts          -> mod.ts (main entry point)
-├── manager.ts        -> types/implementation.ts (SocketImplementation, ReconnectionManager)
-├── socket.ts         -> types/index.ts (ISocket interface)
-└── url.ts           -> types/index.ts (URLBuilderOptions)
+├── manager.ts        -> src/implementation.ts (SocketImplementation, ReconnectionManager)
+├── socket.ts         -> src/index.ts (ISocket interface)
+└── url.ts           -> src/index.ts (URLBuilderOptions)
 
 Original engine.io-client/lib/
-├── socket.ts         -> types/index.ts (ITransport interface)
-├── transport.ts      -> types/index.ts (ITransport interface)
+├── socket.ts         -> src/index.ts (ITransport interface)
+├── transport.ts      -> src/index.ts (ITransport interface)
 └── transports/
-    └── websocket.ts  -> types/implementation.ts (WebSocketTransportConfig)
+   └── websocket.ts  -> src/implementation.ts (WebSocketTransportConfig)
 ```
 
 ## Main API Classes Mapping
@@ -41,14 +41,15 @@ Original engine.io-client/lib/
 
 #### Type Safety Enhancements
 
-```typescript
+```ignore
 // Original socket.io-client
 const socket = io<ServerToClientEvents, ClientToServerEvents>(url);
 socket.on('message', (data) => { /* data is any */ });
 socket.emit('message', data, (ack) => { /* callback-based */ });
 
 // Socket.IO Light with enhanced type safety
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = ...;
+// Using a placeholder cast for documentation purposes
+const socket = {} as unknown as Socket<ServerToClientEvents, ClientToServerEvents>;
 socket.addEventListener('message', (event) => {
   // event.detail is strongly typed
   console.log(event.detail);
@@ -102,7 +103,7 @@ const result = await socket.emit('message', data);
 
 ### Event Handler Patterns
 
-```typescript
+```ignore
 // Original socket.io-client
 socket.on("connect", () => {});
 socket.on("custom-event", (data) => {});
@@ -121,7 +122,7 @@ const ackData = await socket.emit("event", data);
 
 ### Factory Function Patterns
 
-```typescript
+```ignore
 // Original socket.io-client
 import { io } from "socket.io-client";
 const socket = io("ws://localhost:3000");
@@ -269,14 +270,9 @@ For detailed implementation guidelines, see
 
 ### Architecture Simplifications
 
-```typescript
-// Original architecture (complex)
-Manager -> Engine -> Transport -> WebSocket
-        -> Namespaces -> Sockets
-
-// Light client architecture (simplified)
+// Original architecture (complex): // Manager -> Engine -> Transport ->
+WebSocket -> Namespaces -> Sockets // Light client architecture (simplified): //
 createSocket(WebSocket, options) -> Socket -> Transport -> WebSocket
-```
 
 ### External Dependencies
 
