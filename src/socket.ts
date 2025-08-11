@@ -11,7 +11,6 @@
  * @typeParam EmitEvents   - Map of event names to emit argument & acknowledgment return types. Defaults to `ListenEvents`.
  */
 
-import { DEFAULT_OPTIONS } from "./types.ts";
 import type {
   DefaultEventMap,
   EmitEventReturnType,
@@ -159,6 +158,3 @@ export const connect: <
     url: string,
     options?: Partial<SocketOptions>,
   ) => Socket<ListenEvents, EmitEvents>;
-
-/** Exported default option values (frozen). */
-export { DEFAULT_OPTIONS };
