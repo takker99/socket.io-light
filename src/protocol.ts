@@ -4,7 +4,7 @@
  * These types define the Socket.IO protocol implementation details.
  */
 
-import type { PacketType } from "./index.ts";
+import type { PacketType } from "./types.ts";
 
 /**
  * Socket.IO protocol constants
@@ -49,7 +49,9 @@ export enum EnginePacketType {
  * Raw Engine.IO packet
  */
 export interface EnginePacket {
+  /** Engine.IO packet type discriminator */
   type: EnginePacketType;
+  /** Optional textual or binary payload */
   data?: string | Uint8Array;
 }
 
@@ -57,9 +59,13 @@ export interface EnginePacket {
  * Socket.IO packet with namespace support
  */
 export interface NamespacedPacket {
+  /** Socket.IO packet type discriminator */
   type: PacketType;
+  /** Namespace the packet targets ("/" if omitted). */
   namespace: string;
+  /** Payload data (format determined by event semantics). */
   data?: unknown;
+  /** Acknowledgment id if expecting a response. */
   id?: number;
 }
 
@@ -195,10 +201,30 @@ export interface SocketIOEvents {
 /**
  * Protocol compliance functions
  */
+/**
+ * Validate an arbitrary decoded value against expected Socket.IO packet shape.
+ * The runtime implementation will perform structural checks and return a
+ * machine-readable result rather than throwing.
+ *
+ * @param packet - Candidate packet value (post-deserialization).
+ */
 export declare const validatePacket: (
   packet: unknown,
 ) => ProtocolValidationResult;
+
+/**
+ * Determine whether a protocol version is supported by this client build.
+ *
+ * @param version - Socket.IO protocol version number.
+ */
 export declare const isVersionSupported: (version: number) => boolean;
+
+/**
+ * Retrieve feature flags enabled for a given protocol version. Used for
+ * graceful degradation and negotiating optional capabilities.
+ *
+ * @param version - Socket.IO protocol version number.
+ */
 export declare const getFeatures: (version: number) => ProtocolFeatures;
 
 /**
@@ -209,10 +235,25 @@ export type SerializationFormat = "json" | "msgpack" | "cbor";
 /**
  * Serialization functions
  */
+/**
+ * Serialize arbitrary application data into bytes according to the selected
+ * format (JSON/msgpack/CBOR). Actual implementation will select optimized
+ * encoder.
+ *
+ * @param data - Value to serialize.
+ * @param format - Serialization format.
+ */
 export declare const serialize: (
   data: unknown,
   format: SerializationFormat,
 ) => Uint8Array;
+
+/**
+ * Inverse of {@link serialize}; turn bytes back into structured data.
+ *
+ * @param data - Encoded bytes.
+ * @param format - Serialization format originally used.
+ */
 export declare const deserialize: (
   data: Uint8Array,
   format: SerializationFormat,

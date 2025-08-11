@@ -4,7 +4,7 @@
  * This example demonstrates the enhanced type safety features.
  */
 
-import type { Socket } from "../src/index.ts";
+import type { Socket } from "@takker/socket.io-light";
 
 /** client-to-server events */
 interface ClientToServerEvents {

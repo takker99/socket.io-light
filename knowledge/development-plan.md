@@ -27,6 +27,7 @@ while eliminating unnecessary polyfills and features that increase bundle size.
 - Allow WebSocket instance injection via `createSocket(webSocket, options)`
 - Provide convenience `connect(url, options)` function for browser environments
 - Better type safety with `W extends WebSocket` pattern
+- Removed `webSocketFactory` option (explicit injection or `connect` helper)
 
 ### 4. Pure Function Architecture
 
@@ -102,10 +103,8 @@ const valid = validatePacket(packet);
 
 ### Compression
 
-```ts ignore
-// Use native compression APIs
-// No external compression libraries bundled
-```
+Native `CompressionStream` / `DecompressionStream` (gzip / deflate). No legacy
+fallback; unsupported environments are out of scope per project policy.
 
 ## Type Safety Design
 
@@ -253,25 +252,23 @@ const result = await socket.emit("join_room", "room123");
 - Target reduction: 15-20kb (35-50% reduction)
 - Target final size: 20-25kb
 
-## Implementation Structure
+## Implementation Structure (Feature-Based)
 
 ```
-socket.io-light/
-├── src/                 # Type definitions (initial) & later implementation
-│   └── index.ts        # Core types, interfaces, and Socket class declaration
-├── examples/           # Usage examples and demos
-│   ├── type-safety-example.ts    # Type safety demonstrations
-│   └── practical-example.ts      # Real-world usage patterns
-├── knowledge/          # Project documentation
-│   ├── development-plan.md       # This file
-│   ├── api-mapping.md           # API compatibility mapping
-│   └── coding-conventions.md    # Coding standards and guidelines
-└── deno.json          # Deno configuration
+src/
+├── types.ts        # Core enums, options, packets, event typing
+├── errors.ts       # Error hierarchy
+├── socket.ts       # Socket declaration
+├── transport.ts    # Transport declarations
+├── parser.ts       # encode/decode (placeholder -> spec compliant later)
+├── compression.ts  # Compression utilities placeholder
+├── protocol.ts     # Protocol constants & types
+└── testing.ts      # Test utilities
 ```
 
 ### Current Implementation Status
 
-- **src/index.ts**: Complete type definitions with enhanced type safety
+- **mod.ts**: Complete type definitions with enhanced type safety
 - **examples/**: Comprehensive usage examples demonstrating type features
 - **Core implementation**: Not yet started (Phase 2)
 
@@ -300,8 +297,12 @@ socket.io-light/
 - Implement Socket class with EventTarget
 - Create WebSocket transport layer
 - Add native compression support using CompressionStream
-- Implement protocol functions (encode/decode packets)
-- Add reconnection management
+- Implement protocol functions (encode/decode packets) aligned with official
+  specs:
+  - Socket.IO protocol: https://socket.io/docs/v4/socket-io-protocol/
+  - Engine.IO protocol: https://socket.io/docs/v4/engine-io-protocol/
+- Add reconnection management (exponential backoff; base = `reconnectionDelay`,
+  future factor/jitter options)
 - Integration with type-safe event system
 
 ### Phase 3: Testing & Optimization
@@ -357,6 +358,7 @@ practical-example.ts compile successfully
 
 - Implement Socket class extending EventTarget
 - Create WebSocket transport implementation
+- Replace placeholder parser with spec-compliant encoder/decoder
 - Add native compression utilities
 - Protocol parsing functions
 
@@ -424,10 +426,10 @@ practical-example.ts compile successfully
 
 ## Risks and Mitigations
 
-### Risk: WebSocket Support
+### Risk: Protocol Implementation Detail Drift
 
-- **Issue**: Some environments may not support WebSocket
-- **Mitigation**: Document browser requirements clearly
+- **Issue**: Placeholder parser diverges from Socket.IO & Engine.IO protocols
+- **Mitigation**: Replace early in Phase 2 following official spec documents
 
 ### Risk: API Breaking Changes
 

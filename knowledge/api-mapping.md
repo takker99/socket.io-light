@@ -9,16 +9,16 @@ corresponding APIs in the original socket.io-client@4.8.1.
 
 ```
 Original socket.io-client/lib/
-├── index.ts          -> mod.ts (main entry point)
-├── manager.ts        -> src/implementation.ts (SocketImplementation, ReconnectionManager)
-├── socket.ts         -> src/index.ts (ISocket interface)
-└── url.ts           -> src/index.ts (URLBuilderOptions)
+├── index.ts          -> mod.ts (entry point)
+├── manager.ts        -> (simplified into socket.ts + transport.ts)
+├── socket.ts         -> src/socket.ts (Socket declaration)
+└── url.ts            -> (URL helpers TBD if needed)
 
 Original engine.io-client/lib/
-├── socket.ts         -> src/index.ts (ITransport interface)
-├── transport.ts      -> src/index.ts (ITransport interface)
+├── socket.ts         -> src/transport.ts (Transport declarations)
+├── transport.ts      -> src/transport.ts (Transport declarations)
 └── transports/
-   └── websocket.ts  -> src/implementation.ts (WebSocketTransportConfig)
+   └── websocket.ts  -> src/transport.ts (WebSocketTransportConfig)
 ```
 
 ## Main API Classes Mapping
@@ -158,10 +158,10 @@ const socket = connect("ws://localhost:3000", { namespace: "/chat" });
 
 ### New Options in Light Client
 
-| Light Client Option                   | Purpose              | Notes                 |
-| ------------------------------------- | -------------------- | --------------------- |
-| `webSocketFactory?: WebSocketFactory` | Dependency injection | For Node.js/testing   |
-| `compression: CompressionOptions`     | Native compression   | Using Web Streams API |
+| Light Client Option               | Purpose            | Notes                  |
+| --------------------------------- | ------------------ | ---------------------- |
+| (removed) `webSocketFactory`      | N/A                | Use explicit injection |
+| `compression: CompressionOptions` | Native compression | Using Web Streams API  |
 
 ## Transport System Mapping
 

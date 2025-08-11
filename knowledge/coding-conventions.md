@@ -227,7 +227,6 @@ export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends // den
 
 ```
 src/
-├── index.ts              # Main type definition exports (initially types only)
 ├── socket-events.ts      # Event-related types (optional split)
 ├── transport.ts          # Transport-related types
 └── protocol.ts           # Protocol-related types
@@ -318,7 +317,7 @@ export const connect = async (url: string): Promise<Socket> => {
 ```ts ignore
 // test/socket.test.ts
 import { assertEquals } from "@std/assert/equals";
-import { createSocket } from "../src/index.ts";
+import { createSocket } from "../mod.ts";
 
 Deno.test("Socket type safety", async () => {
   interface TestEvents {
@@ -429,17 +428,8 @@ export const connectWithResult = async (
 ### 1. Static Analysis
 
 ```bash
-# Type checking
-deno check src/index.ts
-
-# Linting
-deno lint
-
-# Format checking
-deno fmt --check
-
-# Test execution
-deno test --allow-net
+# All-in-one
+deno task fix
 ```
 
 ### 2. Continuous Integration

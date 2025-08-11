@@ -5,7 +5,11 @@
  * and modern Web APIs.
  */
 
-export * from "./src/index.ts";
-export * from "./src/implementation.ts";
+export * from "./src/types.ts";
+export * from "./src/errors.ts";
+export * from "./src/compression.ts";
+export * from "./src/parser.ts";
+export * from "./src/socket.ts";
+export * from "./src/transport.ts";
 export * from "./src/protocol.ts";
 export * from "./src/testing.ts";

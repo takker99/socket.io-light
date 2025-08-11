@@ -8,9 +8,11 @@
   "license": "MIT",
   "name": "@takker/socket.io-light",
   "tasks": {
+    "build": "deno bundle mod.ts dist/bundle.js",
     "check": {
       "command": "deno fmt --check && deno lint && deno publish --dry-run",
       "dependencies": [
+        "lint:doc",
         "type-check",
         "test"
       ]
@@ -20,12 +22,19 @@
     "fix": {
       "command": "deno fmt && deno lint --fix && deno publish --dry-run --allow-dirty",
       "dependencies": [
+        "lint:doc",
         "type-check",
         "test"
       ]
     },
+    "lint:doc": "deno doc --lint mod.ts",
     "test": "deno test --doc --parallel --shuffle --no-check",
     "type-check": "deno check --remote **/*.ts"
   },
-  "version": "0.0.0"
+  "version": "0.0.0",
+  "exclude": [
+    "coverage/",
+    "docs/",
+    "dist/"
+  ]
 }

@@ -4,7 +4,9 @@
  * These types define testing interfaces and mock implementations.
  */
 
-import type { Packet, Socket, SocketState, Transport } from "./index.ts";
+import type { Packet, SocketState } from "./types.ts";
+import type { Socket } from "./socket.ts";
+import type { Transport } from "./transport.ts";
 
 /**
  * Mock WebSocket implementation for testing
@@ -23,8 +25,11 @@ export interface MockWebSocket {
 
   /** Event handlers */
   onopen: ((event: Event) => void) | null;
+  /** Fired when the connection closes. */
   onclose: ((event: CloseEvent) => void) | null;
+  /** Fired on connection level error. */
   onerror: ((event: Event) => void) | null;
+  /** Fired when a message frame arrives. */
   onmessage: ((event: MessageEvent) => void) | null;
 
   /**

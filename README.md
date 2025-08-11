@@ -25,9 +25,9 @@ This project aims to significantly reduce bundle size compared to the official
 ### Event Handling (Native EventTarget)
 
 ```ts ignore
-import { createSocket } from "@takker/socket.io-light";
+import { connect } from "@takker/socket.io-light";
 
-const socket = createSocket("ws://localhost:3000");
+const socket = connect("ws://localhost:3000");
 
 // Native EventTarget API
 socket.addEventListener("connect", () => {
@@ -46,9 +46,9 @@ socket.addEventListener("custom-event", (event) => {
 ### Connection Management
 
 ```ts ignore
-import { createSocket } from "@takker/socket.io-light";
+import { connect } from "@takker/socket.io-light";
 
-const socket = createSocket("ws://localhost:3000");
+const socket = connect("ws://localhost:3000");
 
 // Connect to server
 await socket.connect();
@@ -68,9 +68,9 @@ await socket.disconnect();
 ### Configuration
 
 ```ts ignore
-import { createSocket } from "@takker/socket.io-light";
+import { connect } from "@takker/socket.io-light";
 
-const socket = createSocket("ws://localhost:3000", {
+const socket = connect("ws://localhost:3000", {
   // Auto-reconnection settings
   autoReconnect: true,
   reconnectionDelay: 1000,
@@ -83,9 +83,6 @@ const socket = createSocket("ws://localhost:3000", {
     threshold: 1024,
   },
 
-  // Custom WebSocket factory (for Node.js or testing)
-  webSocketFactory: (url) => new CustomWebSocket(url),
-
   // Connection timeout
   timeout: 10000,
 });
@@ -93,35 +90,8 @@ const socket = createSocket("ws://localhost:3000", {
 
 ### TypeScript Support
 
-Full TypeScript support with strict typing:
-
-```ts ignore
-import {
-  createSocket,
-  type Socket,
-  type SocketEventMap,
-} from "@takker/socket.io-light";
-
-const socket = createSocket("ws://localhost:3000");
-
-// Type-safe event handling
-socket.addEventListener("connect", (event) => {
-  // event is properly typed
-});
-
-// Custom event types
-interface MyEvents extends SocketEventMap {
-  "user-message": CustomEvent<{ user: string; message: string }>;
-}
-
-// Type-safe custom events
-socket.addEventListener<MyEvents>(
-  "user-message",
-  (event: MyEvents["user-message"]) => {
-    const { user, message } = event.detail;
-  },
-);
-```
+Full TypeScript support with strict typing. Provide a `WebSocket` instance
+explicitly or use `connect` for convenience.
 
 ## Key Differences from socket.io-client
 
@@ -167,17 +137,21 @@ Built with:
 deno task check    # Type checking
 deno task test     # Run tests
 deno task lint     # Lint code
-deno task build    # Build bundle
+deno task build    # Build bundle (dist/bundle.js)
 ```
 
-## Architecture
+## Architecture (Feature-Based)
 
 ```
 src/
-├── index.ts        # Core interfaces (was types/index.ts)
-├── implementation.ts  # Implementation types (was types/implementation.ts)
-├── protocol.ts     # Protocol specific types (was types/protocol.ts)
-└── testing.ts      # Test utilities (was types/testing.ts)
+├── types.ts        # Core enums, options, packets, event typing
+├── errors.ts       # Error hierarchy
+├── socket.ts       # Socket declaration (implementation pending)
+├── transport.ts    # Transport declarations
+├── parser.ts       # encode/decode placeholder
+├── compression.ts  # Compression utilities placeholder
+├── protocol.ts     # Protocol constants & types
+└── testing.ts      # Test utilities
 ```
 
 ## Implementation Status
