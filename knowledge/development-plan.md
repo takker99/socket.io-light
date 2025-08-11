@@ -313,6 +313,11 @@ src/
 - Browser compatibility testing
 - Documentation and examples
 
+### Phase 2.5: Unit Test Scaffold (separate document)
+
+This interim phase description has been moved to
+[`unit-test-scaffold.md`](./unit-test-scaffold.md) to keep this plan concise.
+
 ## Technical Notes
 
 ### Type System Implementation Details

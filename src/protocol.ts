@@ -208,16 +208,26 @@ export interface SocketIOEvents {
  *
  * @param packet - Candidate packet value (post-deserialization).
  */
-export declare const validatePacket: (
-  packet: unknown,
-) => ProtocolValidationResult;
+export const validatePacket = (packet: unknown): ProtocolValidationResult => {
+  // Temporary stub: minimal structural check (expects object with numeric 'type').
+  if (
+    typeof packet === "object" && packet !== null &&
+    // deno-lint-ignore no-explicit-any
+    typeof (packet as any).type === "number"
+  ) {
+    return { valid: true };
+  }
+  return { valid: false, errorType: ProtocolErrorType.INVALID_PACKET };
+};
 
 /**
  * Determine whether a protocol version is supported by this client build.
  *
  * @param version - Socket.IO protocol version number.
  */
-export declare const isVersionSupported: (version: number) => boolean;
+export const isVersionSupported = (version: number): boolean => {
+  return version === PROTOCOL_VERSION; // narrow support for now
+};
 
 /**
  * Retrieve feature flags enabled for a given protocol version. Used for
@@ -225,7 +235,12 @@ export declare const isVersionSupported: (version: number) => boolean;
  *
  * @param version - Socket.IO protocol version number.
  */
-export declare const getFeatures: (version: number) => ProtocolFeatures;
+export const getFeatures = (_version: number): ProtocolFeatures => ({
+  binaryEvents: true,
+  compression: true,
+  acknowledgments: true,
+  namespaces: true,
+});
 
 /**
  * Message serialization format
@@ -243,10 +258,15 @@ export type SerializationFormat = "json" | "msgpack" | "cbor";
  * @param data - Value to serialize.
  * @param format - Serialization format.
  */
-export declare const serialize: (
+export const serialize = (
   data: unknown,
   format: SerializationFormat,
-) => Uint8Array;
+): Uint8Array => {
+  if (format !== "json") {
+    throw new Error("Only json format stubbed");
+  }
+  return new TextEncoder().encode(JSON.stringify(data));
+};
 
 /**
  * Inverse of {@link serialize}; turn bytes back into structured data.
@@ -254,7 +274,12 @@ export declare const serialize: (
  * @param data - Encoded bytes.
  * @param format - Serialization format originally used.
  */
-export declare const deserialize: (
+export const deserialize = (
   data: Uint8Array,
   format: SerializationFormat,
-) => unknown;
+): unknown => {
+  if (format !== "json") {
+    throw new Error("Only json format stubbed");
+  }
+  return JSON.parse(new TextDecoder().decode(data));
+};
