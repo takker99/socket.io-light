@@ -9,16 +9,16 @@ corresponding APIs in the original socket.io-client@4.8.1.
 
 ```
 Original socket.io-client/lib/
-├── index.ts          -> mod.ts (main entry point)
-├── manager.ts        -> types/implementation.ts (SocketImplementation, ReconnectionManager)
-├── socket.ts         -> types/index.ts (ISocket interface)
-└── url.ts           -> types/index.ts (URLBuilderOptions)
+├── index.ts          -> mod.ts (entry point)
+├── manager.ts        -> (simplified into socket.ts + transport.ts)
+├── socket.ts         -> src/socket.ts (Socket declaration)
+└── url.ts            -> (URL helpers TBD if needed)
 
 Original engine.io-client/lib/
-├── socket.ts         -> types/index.ts (ITransport interface)
-├── transport.ts      -> types/index.ts (ITransport interface)
+├── socket.ts         -> src/transport.ts (Transport declarations)
+├── transport.ts      -> src/transport.ts (Transport declarations)
 └── transports/
-    └── websocket.ts  -> types/implementation.ts (WebSocketTransportConfig)
+   └── websocket.ts  -> src/transport.ts (WebSocketTransportConfig)
 ```
 
 ## Main API Classes Mapping
@@ -34,37 +34,31 @@ Original engine.io-client/lib/
 | `socket.io: Manager`            | `readonly options: SocketOptions`                      | Manager reference → options              |
 | `socket.on(event, handler)`     | `addEventListener(event, handler)`                     | EventTarget API with type safety         |
 | `socket.off(event, handler)`    | `removeEventListener(event, handler)`                  | EventTarget API with type safety         |
-| `socket.emit(event, data, ack)` | `emit(event, data): Promise<ReturnType>`               | **Promise-based with type inference**    |
+| `socket.emit(event, data, ack)` | `emit(event, ...args): Promise<ReturnType>`            | Promise-based (no callback param)        |
 | `socket.connect()`              | `connect(): Promise<void>`                             | Async/await pattern                      |
 | `socket.disconnect()`           | `disconnect(reason?): Promise<void>`                   | Async/await pattern                      |
 | `socket.send(data)`             | `send(data)`                                           | Same method                              |
 
 #### Type Safety Enhancements
 
-```typescript
-// Original socket.io-client
-const socket = io<ServerToClientEvents, ClientToServerEvents>(url);
-socket.on('message', (data) => { /* data is any */ });
-socket.emit('message', data, (ack) => { /* callback-based */ });
+```ignore
+// Original socket.io-client (callback-based acknowledgments)
+socket.emit('message', data, (ack) => { /* ... */ });
 
-// Socket.IO Light with enhanced type safety
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = ...;
-socket.addEventListener('message', (event) => {
-  // event.detail is strongly typed
-  console.log(event.detail);
-});
+// Socket.IO Light (Promise-based acknowledgments)
+const socket = {} as Socket<ServerToClientEvents, ClientToServerEvents>; // docs placeholder
 const result = await socket.emit('message', data);
 // result type inferred from event map
 ```
 
 ### 2. WebSocket Injection (NEW)
 
-| Original socket.io-client   | Socket.IO Light                    | Notes                                       |
-| --------------------------- | ---------------------------------- | ------------------------------------------- |
-| `io(url, options)`          | `createSocket(webSocket, options)` | **WebSocket instance injection**            |
-| `new Manager(url, options)` | `connect(url, options)`            | Convenience function using native WebSocket |
-| Bundled WebSocket polyfills | External WebSocket injection       | **Significant bundle size reduction**       |
-| `socket.io.opts`            | `socket.options`                   | Direct options access                       |
+| Original socket.io-client   | Socket.IO Light                    | Notes                                      |
+| --------------------------- | ---------------------------------- | ------------------------------------------ |
+| `io(url, options)`          | `connect(url, options)`            | Convenience helper (creates WebSocket)     |
+| `new Manager(url, options)` | `createSocket(webSocket, options)` | Explicit WebSocket injection (recommended) |
+| Bundled WebSocket polyfills | External WebSocket injection       | **Significant bundle size reduction**      |
+| `socket.io.opts`            | `socket.options`                   | Direct options access                      |
 
 ### 3. Transport Layer (`Transport` class)
 
@@ -102,7 +96,7 @@ const result = await socket.emit('message', data);
 
 ### Event Handler Patterns
 
-```typescript
+```ignore
 // Original socket.io-client
 socket.on("connect", () => {});
 socket.on("custom-event", (data) => {});
@@ -121,20 +115,16 @@ const ackData = await socket.emit("event", data);
 
 ### Factory Function Patterns
 
-```typescript
+```ignore
 // Original socket.io-client
-import { io } from "socket.io-client";
 const socket = io("ws://localhost:3000");
 
-// Socket.IO Light - WebSocket injection
-import { connect, createSocket } from "@takker/socket.io-light";
-
-// Method 1: WebSocket injection (recommended for Node.js/testing)
+// Socket.IO Light
+// Convenience (browser)
+const socketA = connect("ws://localhost:3000", { namespace: "/chat" });
+// Explicit injection (custom WS / tests)
 const ws = new WebSocket("ws://localhost:3000");
-const socket = createSocket(ws, { namespace: "/chat" });
-
-// Method 2: Convenience function (browser)
-const socket = connect("ws://localhost:3000", { namespace: "/chat" });
+const socketB = createSocket(ws, { namespace: "/chat" });
 ```
 
 ## Options Mapping
@@ -157,10 +147,10 @@ const socket = connect("ws://localhost:3000", { namespace: "/chat" });
 
 ### New Options in Light Client
 
-| Light Client Option                   | Purpose              | Notes                 |
-| ------------------------------------- | -------------------- | --------------------- |
-| `webSocketFactory?: WebSocketFactory` | Dependency injection | For Node.js/testing   |
-| `compression: CompressionOptions`     | Native compression   | Using Web Streams API |
+| Light Client Option               | Purpose            | Notes                  |
+| --------------------------------- | ------------------ | ---------------------- |
+| (removed) `webSocketFactory`      | N/A                | Use explicit injection |
+| `compression: CompressionOptions` | Native compression | Using Web Streams API  |
 
 ## Transport System Mapping
 
@@ -185,14 +175,14 @@ const socket = connect("ws://localhost:3000", { namespace: "/chat" });
 
 ### Socket.IO Protocol
 
-| Protocol Feature | Original      | Light Client             | Notes                  |
-| ---------------- | ------------- | ------------------------ | ---------------------- |
-| Protocol version | v5            | v5                       | Same                   |
-| Packet types     | All types     | All types                | Same support           |
-| Binary events    | Supported     | Supported                | Native Uint8Array      |
-| Namespaces       | Full support  | Simplified               | Single namespace focus |
-| Acknowledgments  | Supported     | Supported                | Same API               |
-| Compression      | External libs | Native CompressionStream | Web API based          |
+| Protocol Feature | Original              | Light Client             | Notes                  |
+| ---------------- | --------------------- | ------------------------ | ---------------------- |
+| Protocol version | v5                    | v5                       | Same                   |
+| Packet types     | All types             | All types                | Same support           |
+| Binary events    | Supported             | Supported                | Native Uint8Array      |
+| Namespaces       | Full support          | Simplified               | Single namespace focus |
+| Acknowledgments  | Supported (callbacks) | Supported (Promises)     | Modernized             |
+| Compression      | External libs         | Native CompressionStream | Web API based          |
 
 ### Engine.IO Protocol
 
@@ -223,8 +213,8 @@ const socket = connect("ws://localhost:3000", { namespace: "/chat" });
 
 1. **Event System**: `on/off` → `addEventListener/removeEventListener`
 2. **Async API**: `connect()` and `disconnect()` return Promises
-3. **Acknowledgments**: `emit(event, data, callback)` →
-   `emit(event, data): Promise<unknown>`
+3. **Acknowledgments**: Callback parameter removed → Promise resolves with ack
+   payload
 4. **Transport**: WebSocket only, no polling fallback
 5. **WebSocket Injection**: Must provide WebSocket instance for createSocket()
 6. **Utility Classes**: Stateless functions instead of classes
@@ -269,14 +259,9 @@ For detailed implementation guidelines, see
 
 ### Architecture Simplifications
 
-```typescript
-// Original architecture (complex)
-Manager -> Engine -> Transport -> WebSocket
-        -> Namespaces -> Sockets
-
-// Light client architecture (simplified)
+// Original architecture (complex): // Manager -> Engine -> Transport ->
+WebSocket -> Namespaces -> Sockets // Light client architecture (simplified): //
 createSocket(WebSocket, options) -> Socket -> Transport -> WebSocket
-```
 
 ### External Dependencies
 

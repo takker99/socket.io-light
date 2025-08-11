@@ -1,70 +1,113 @@
-# Socket.IO Light Client - AI Agent Instructions
+# Socket.IO Light – AI Agent Guide
 
-## Project Architecture
+## Goal
 
-This is a **lightweight Socket.IO client** focused on WebSocket-only transport and modern Web APIs. The core design principle is replacing Node.js patterns with native browser APIs:
+Deliver a minimal, type‑safe, WebSocket‑only Socket.IO client using modern Web
+APIs (no polling, no Node polyfills) while keeping the bundle target within
+~20–25kb minified.
 
-- **EventTarget over EventEmitter**: Use `addEventListener`/`removeEventListener` instead of `on`/`off`
-- **Promise-based over callback**: `socket.emit()` returns Promise with type inference
-- **WebSocket injection**: Accept native `WebSocket` instances instead of polyfills
-- **Pure functions over classes**: Parser/compressor as functions, not stateful classes
-- **Native compression**: Use `CompressionStream`/`DecompressionStream` Web APIs
+## Architecture Overview (Stable Contracts)
 
-## Development Environment
+- `src/socket.ts` Typed facade over a native `WebSocket`; exposes EventTarget
+  API and promise‑based `emit` with ack return typing.
+- `src/transport.ts` WebSocket transport boundary (single transport, emits
+  `open|close|error|message`).
+- `src/parser.ts` Stateless encode/decode (currently JSON stub) – must remain
+  pure.
+- `src/protocol.ts` Protocol constants, feature flags, validation
+  (`validatePacket`), (de)serialization stubs.
+- `src/compression.ts` Pure compression helpers (wrap `CompressionStream` /
+  `DecompressionStream` when available, feature‑gated by options).
+- `src/errors.ts` Stable error taxonomy (`SocketError`, `ConnectionError`,
+  `TimeoutError`, `ProtocolError`) with machine‑readable `code`.
+- `src/types.ts` Core enums, option defaults (`DEFAULT_OPTIONS`), generic event
+  typing rules, packet primitives.
 
-- **Runtime**: Deno (not Node.js) - configure VSCode with Deno extension
-- **Package manager**: Uses JSR imports in `deno.json`, not npm
-- **Standards**: 100-char line width, 2-space indent, explicit TypeScript types
+## Core Patterns & Invariants
 
-## Key File Patterns
+- EventTarget over EventEmitter – only `addEventListener/removeEventListener`
+  (never `.on/.off`).
+- Promise acks – `await socket.emit(name, ...args)` resolves with inferred ack
+  payload (void if none).
+- WebSocket injection – primary entry: `createSocket(existingWebSocket, opts)`;
+  `connect(url, opts)` is a convenience factory.
+- Pure functions – parser, compression, protocol helpers must be side‑effect
+  free for tree‑shaking.
+- Type mapping – listener function signature → `CustomEvent.detail` (0 args →
+  void; 1 arg → value; 2+ → tuple).
+- Errors – throw specific subclasses; never throw raw strings; prefer
+  propagating `code`.
+- Options – merge with `DEFAULT_OPTIONS` then freeze; do not mutate after
+  creation.
 
-### Architecture Documentation
-- `knowledge/development-plan.md`: Complete project roadmap and implementation phases
-- `knowledge/api-mapping.md`: Compatibility mapping from original socket.io-client
-- `knowledge/coding-conventions.md`: Deno-specific coding standards and guidelines
-- `mod.ts`: Main export file - all public APIs exported from here
+## Knowledge Capture 3‑Layer Model (Invariant)
 
-## Critical Implementation Details
+See `knowledge/knowledge-process.md` for full workflow & formats. High‑level
+immutable intent (with explicit aggressive Layer1 capture):
 
-### WebSocket Instance Injection Pattern
-```typescript
-// NOT: const socket = io("ws://localhost:3000")
-// INSTEAD: Accept WebSocket instances
-const webSocket = new WebSocket("ws://localhost:3000");
-const socket = createSocket(webSocket, options);
-```
+- Layer 1: Ephemeral Graph (DRAFT) – capture EVERYTHING remotely useful: micro
+  facts, heuristics, workflow tips (e.g. "run deno task fix before PR", "JSDoc
+  block must sit directly above method"), partial questions, competing
+  hypotheses. Do not filter for granularity or taxonomy; non byte‑identical
+  duplication is encouraged as a salience signal. Items age after 7 days for
+  promotion review.
+- Layer 2: Stable Knowledge – curated Markdown in `knowledge/`
+  (runtime-guidelines, development-plan, api-mapping, etc.) produced via
+  promotion; conflicts resolved by diffing latest STABLE rule vs graph deltas.
+- Layer 3: Invariant Guide – this file; only timeless constraints &
+  architectural contracts. Promotion Trigger: at minimum before opening a PR;
+  may be manually invoked; during promotion verify whether any fact cannot map
+  to existing `EntityType` (if gap, extend taxonomy first). Do NOT suppress
+  Layer1 capture here; volatile process steps still live in
+  `knowledge/knowledge-process.md`.
 
-### Promise-Based Emit with Type Safety
-```typescript
-// NOT: socket.emit("event", data, (response) => {})
-// INSTEAD: const response = await socket.emit("event", data);
-```
+## Testing & Tooling (Stable Workflow)
 
-### EventTarget Integration
-```typescript
-// NOT: socket.on("connect", handler)
-// INSTEAD: socket.addEventListener("connect", handler)
-```
+Use Deno tasks (see `deno.json`):
 
-## Development Commands
+- `deno task test` run unit + doc tests.
+- `deno task check` format + lint + type + tests + publish dry‑run.
+- `deno task fix` auto format/lint then same validations.
+- `deno task coverage` generate coverage report.
+- `deno task doc` JSDoc HTML docs.
+- Add tests in `tests/`; prefer mock WebSocket helpers (future `src/testing/` or
+  `tests/testing`) rather than network calls.
 
-- `deno task test`: Run tests in parallel with doc tests (`--doc --parallel --shuffle --no-check`)
-- `deno task check`: Full validation including format, lint, type-check, test, and publish dry-run
-- `deno task fix`: Auto-fix format/lint issues and validate with publish dry-run
-- `deno task type-check`: Type check all TypeScript files including remote dependencies
-- `deno task coverage`: Generate test coverage report with HTML output
-- `deno task doc`: Generate HTML documentation from JSDoc comments
+## DO
 
-## Bundle Size Goals
+- Use existing error classes for user‑facing failures.
+- Keep new utilities small, pure, individually exported.
+- Preserve type inference for `emit` and event listeners; update generics if
+  adding reserved events.
+- Maintain binary / compression features behind capability & option checks.
+- Run `deno task check` before committing.
 
-Target: **20-25kb minified** (vs 40kb socket.io-client)
-- Remove Engine.IO polling fallbacks
-- Use native compression instead of bundled polyfills
-- Tree-shakeable pure functions over classes
+## DO NOT
 
-## Current Status
+- Add polling, Node shims, or external compression libs.
+- Introduce callback‑style acks or event emitter alias methods.
+- Mutate shared option objects post‑freeze.
+- Add global side effects or singletons.
+- Slip in implicit any / loosened typing without justification.
 
-**Phase 1 Complete**: All type definitions with enhanced type safety
-**Phase 2 In Progress**: Core Socket class implementation using EventTarget
+## Extension Guidelines
 
-Reference `knowledge/development-plan.md` for detailed roadmap and `knowledge/api-mapping.md` for compatibility mapping from original socket.io-client.
+When adding protocol features: implement pure encode/decode helpers in
+`protocol.ts`, integrate via `parser.ts`, validate with `validatePacket`,
+surface errors using `ProtocolError`. When adding a reserved event, extend the
+reserved event map in `types.ts` and keep backward compatibility.
+
+## Dynamic / Evolving Details
+
+Current implementation phase, reconnection/backoff formulas, unimplemented
+hotspots, and roadmap are intentionally not duplicated here—see:
+
+- `knowledge/development-plan.md`
+- `knowledge/api-mapping.md` These documents are the single source of truth for
+  evolving status.
+
+## Questions / Ambiguities
+
+If protocol framing, ack sequencing, reconnection strategy, or mock transport
+strategy is unclear, consult the knowledge docs above and then raise a focused
+update to them (not this invariant guide).

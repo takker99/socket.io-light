@@ -4,7 +4,7 @@
  * This example demonstrates the enhanced type safety features.
  */
 
-import type { Socket } from "../types/index.ts";
+import type { Socket } from "@takker/socket.io-light";
 
 /** client-to-server events */
 interface ClientToServerEvents {
@@ -29,19 +29,21 @@ declare const socket: Socket<ServerToClientEvents, ClientToServerEvents>;
 
 // ✅ Type-safe event listeners
 socket.addEventListener("welcome", (event) => {
-  // event.detail is strongly typed as string
-  console.log("Welcome message:", event.detail);
+  const ce = event as CustomEvent<string>;
+  console.log("Welcome message:", ce.detail);
 });
 
 socket.addEventListener("notification", (event) => {
-  // event.detail is strongly typed as { type: 'info' | 'warning' | 'error'; content: string }
-  const { type, content } = event.detail;
+  const ce = event as CustomEvent<
+    { type: "info" | "warning" | "error"; content: string }
+  >;
+  const { type, content } = ce.detail;
   console.log(`${type.toUpperCase()}: ${content}`);
 });
 
 socket.addEventListener("user_joined", (event) => {
-  // event.detail is strongly typed as [string, string] (username, room)
-  const [username, room] = event.detail;
+  const ce = event as CustomEvent<[string, string]>;
+  const [username, room] = ce.detail;
   console.log(`${username} joined ${room}`);
 });
 
@@ -91,19 +93,19 @@ socket.addEventListener("custom-dynamic-event", (event) => {
 
 // ✅ Works with reserved events too
 socket.addEventListener("connect", (event) => {
-  // event.detail is void for connect event
-  console.log("Connected to server", event.detail);
+  const ce = event as CustomEvent<void>;
+  console.log("Connected to server", ce.detail);
 });
 
 socket.addEventListener("disconnect", (event) => {
-  // event.detail is [string, boolean] for disconnect event
-  const [reason, willReconnect] = event.detail;
+  const ce = event as CustomEvent<[string, boolean]>;
+  const [reason, willReconnect] = ce.detail;
   console.log(`Disconnected: ${reason}, will reconnect: ${willReconnect}`);
 });
 
 socket.addEventListener("error", (event) => {
-  // event.detail is Error for error event
-  console.error("Socket error:", event.detail.message);
+  const ce = event as CustomEvent<Error>;
+  console.error("Socket error:", ce.detail.message);
 });
 
 export { demonstrateEmit };

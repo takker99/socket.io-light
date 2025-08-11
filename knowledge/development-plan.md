@@ -27,6 +27,7 @@ while eliminating unnecessary polyfills and features that increase bundle size.
 - Allow WebSocket instance injection via `createSocket(webSocket, options)`
 - Provide convenience `connect(url, options)` function for browser environments
 - Better type safety with `W extends WebSocket` pattern
+- Removed `webSocketFactory` option (explicit injection or `connect` helper)
 
 ### 4. Pure Function Architecture
 
@@ -44,21 +45,21 @@ For detailed coding conventions, see
 
 ### Event Handling & Acknowledgments
 
-```typescript
+```ts ignore
 // Original socket.io-client
-socket.on('event', handler);
-socket.off('event', handler);
-socket.emit('event', data, (ack) => {
+socket.on("event", handler);
+socket.off("event", handler);
+socket.emit("event", data, (ack) => {
   // handle acknowledgment
 });
 
 // Light client - EventTarget + Promise-based acks
-socket.addEventListener('event', (event) => {
+socket.addEventListener("event", (event) => {
   // event.detail contains the event data
   console.log(event.detail);
 });
-socket.removeEventListener('event', handler);
-const ackData = await socket.emit('event', data);
+socket.removeEventListener("event", handler);
+const ackData = await socket.emit("event", data);
 
 // Type-safe version with generics
 interface Events {
@@ -66,22 +67,22 @@ interface Events {
   join: (room: string) => Promise<{ success: boolean }>;
 }
 
-const socket: Socket<Events, Events> = ...;
+const socket = {} as unknown as Socket<Events, Events>; // placeholder for docs
 
 // Strongly typed event listener
-socket.addEventListener('message', (event) => {
+socket.addEventListener("message", (event) => {
   // event.detail is typed as string
   console.log(event.detail);
 });
 
 // Return type inference from event map
-const result = await socket.emit('join', 'room1');
+const result = await socket.emit("join", "room1");
 // result is typed as { success: boolean }
 ```
 
 ### WebSocket Injection
 
-```typescript
+```ts ignore
 // Browser environment
 const socket = connect("ws://localhost:3000", options);
 
@@ -92,7 +93,7 @@ const socket = createSocket(ws, options);
 
 ### Pure Functions vs Classes
 
-```typescript
+```ts ignore
 // Instead of classes, use pure functions
 const encoded = encodePacket(packet);
 const packet = decodePacket(data);
@@ -102,10 +103,8 @@ const valid = validatePacket(packet);
 
 ### Compression
 
-```typescript
-// Use native compression APIs
-// No external compression libraries bundled
-```
+Native `CompressionStream` / `DecompressionStream` (gzip / deflate). No legacy
+fallback; unsupported environments are out of scope per project policy.
 
 ## Type Safety Design
 
@@ -116,7 +115,7 @@ safety while maintaining compatibility with native `EventTarget` APIs.
 
 #### Generic Socket Class
 
-```typescript
+```ts ignore
 // Socket with type parameters for listen/emit events
 export declare class Socket<
   ListenEvents = DefaultEventMap,
@@ -139,7 +138,7 @@ export declare class Socket<
 
 #### Event Map Types
 
-```typescript
+```ts ignore
 // Default event map - no EventMap constraint needed
 export type DefaultEventMap = Record<string, (...args: unknown[]) => unknown>;
 
@@ -164,7 +163,7 @@ export type EmitEventReturnType<T, K extends EventNames<T>> = T[K] extends
 
 #### TypeScript Event Detail Mapping
 
-```typescript
+```ts ignore
 // Maps function parameters to CustomEvent detail type
 export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends
   (...args: infer P) => any ? P extends [] ? (event: CustomEvent<void>) => void
@@ -175,7 +174,7 @@ export type TypedEventListener<T, K extends EventNames<T>> = T[K] extends
 
 ### Usage Example
 
-```typescript
+```ts ignore
 interface ClientToServerEvents {
   hello: (name: string) => void;
   join_room: (roomId: string) => Promise<{ success: boolean; message: string }>;
@@ -186,7 +185,10 @@ interface ServerToClientEvents {
   notification: (data: { type: "info"; content: string }) => void;
 }
 
-const socket: Socket<ServerToClientEvents, ClientToServerEvents> = ...;
+const socket = {} as unknown as Socket<
+  ServerToClientEvents,
+  ClientToServerEvents
+>; // placeholder
 
 // ✅ Type-safe listeners
 socket.addEventListener("welcome", (event) => {
@@ -250,25 +252,23 @@ const result = await socket.emit("join_room", "room123");
 - Target reduction: 15-20kb (35-50% reduction)
 - Target final size: 20-25kb
 
-## Implementation Structure
+## Implementation Structure (Feature-Based)
 
 ```
-socket.io-light/
-├── types/               # TypeScript type definitions
-│   └── index.ts        # Core types, interfaces, and Socket class declaration
-├── examples/           # Usage examples and demos
-│   ├── type-safety-example.ts    # Type safety demonstrations
-│   └── practical-example.ts      # Real-world usage patterns
-├── knowledge/          # Project documentation
-│   ├── development-plan.md       # This file
-│   ├── api-mapping.md           # API compatibility mapping
-│   └── coding-conventions.md    # Coding standards and guidelines
-└── deno.json          # Deno configuration
+src/
+├── types.ts        # Core enums, options, packets, event typing
+├── errors.ts       # Error hierarchy
+├── socket.ts       # Socket declaration
+├── transport.ts    # Transport declarations
+├── parser.ts       # encode/decode (placeholder -> spec compliant later)
+├── compression.ts  # Compression utilities placeholder
+├── protocol.ts     # Protocol constants & types
+└── testing.ts      # Test utilities
 ```
 
 ### Current Implementation Status
 
-- **types/index.ts**: Complete type definitions with enhanced type safety
+- **mod.ts**: Complete type definitions with enhanced type safety
 - **examples/**: Comprehensive usage examples demonstrating type features
 - **Core implementation**: Not yet started (Phase 2)
 
@@ -297,8 +297,14 @@ socket.io-light/
 - Implement Socket class with EventTarget
 - Create WebSocket transport layer
 - Add native compression support using CompressionStream
-- Implement protocol functions (encode/decode packets)
-- Add reconnection management
+- Implement protocol functions (encode/decode packets) aligned with official
+  specs:
+  - Socket.IO protocol: https://socket.io/docs/v4/socket-io-protocol/
+  - Engine.IO protocol: https://socket.io/docs/v4/engine-io-protocol/
+- Add reconnection management (exponential backoff; base = `reconnectionDelay`,
+  future factor/jitter options)
+  - Follow canonical formulas & ACK policy in
+    [runtime-guidelines.md](./runtime-guidelines.md)
 - Integration with type-safe event system
 
 ### Phase 3: Testing & Optimization
@@ -309,12 +315,19 @@ socket.io-light/
 - Browser compatibility testing
 - Documentation and examples
 
+### Phase 2.5: Unit Test Scaffold (separate document)
+
+This interim phase description has been moved to
+[`unit-test-scaffold.md`](./unit-test-scaffold.md) to keep this plan concise.
+
 ## Technical Notes
 
 ### Type System Implementation Details
 
 For type system implementation details, see the "Type System Design Guidelines"
-section in [coding-conventions.md](./coding-conventions.md).
+section in [coding-conventions.md](./coding-conventions.md). For runtime
+lifecycle rules (reconnection backoff, event naming, ACK id allocation) see
+[runtime-guidelines.md](./runtime-guidelines.md).
 
 ### Current Status
 
@@ -354,6 +367,7 @@ practical-example.ts compile successfully
 
 - Implement Socket class extending EventTarget
 - Create WebSocket transport implementation
+- Replace placeholder parser with spec-compliant encoder/decoder
 - Add native compression utilities
 - Protocol parsing functions
 
@@ -421,10 +435,10 @@ practical-example.ts compile successfully
 
 ## Risks and Mitigations
 
-### Risk: WebSocket Support
+### Risk: Protocol Implementation Detail Drift
 
-- **Issue**: Some environments may not support WebSocket
-- **Mitigation**: Document browser requirements clearly
+- **Issue**: Placeholder parser diverges from Socket.IO & Engine.IO protocols
+- **Mitigation**: Replace early in Phase 2 following official spec documents
 
 ### Risk: API Breaking Changes
 

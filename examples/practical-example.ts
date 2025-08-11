@@ -4,7 +4,7 @@
  * Demonstrates how the type system works in practice.
  */
 
-import type { createSocket } from "../types/index.ts";
+import type { createSocket } from "@takker/socket.io-light";
 
 /** client-to-server events */
 interface ClientToServerEvents {
@@ -44,13 +44,13 @@ async function example() {
 
   // ✅ Type-safe event listeners
   socket.addEventListener("messageReceived", (event) => {
-    // TypedEventListener ensures proper typing here
-    // In practice, we would implement the type system to make this work automatically
-    console.log("New message received", event.detail);
+    const ce = event as CustomEvent;
+    console.log("New message received", ce.detail);
   });
 
   socket.addEventListener("userJoined", (event) => {
-    console.log("User joined:", event.detail);
+    const ce = event as CustomEvent;
+    console.log("User joined:", ce.detail);
   });
 
   // ✅ Fallback to standard EventTarget behavior

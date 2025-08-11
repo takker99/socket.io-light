@@ -5,26 +5,11 @@
  * and modern Web APIs.
  */
 
-// Re-export all types
-export type * from "./types/index.ts";
-export type * from "./types/implementation.ts";
-export type * from "./types/protocol.ts";
-export type * from "./types/testing.ts";
-
-// Re-export main interfaces and enums
-export {
-  ConnectionError,
-  DEFAULT_OPTIONS,
-  PacketType,
-  ProtocolError,
-  SocketError,
-  SocketState,
-  TimeoutError,
-} from "./types/index.ts";
-
-export {
-  ENGINE_IO_VERSION,
-  EnginePacketType,
-  PROTOCOL_VERSION,
-  ProtocolErrorType,
-} from "./types/protocol.ts";
+export * from "./src/types.ts";
+export * from "./src/errors.ts";
+export * from "./src/compression.ts";
+export * from "./src/parser.ts";
+export * from "./src/socket.ts";
+export * from "./src/transport.ts";
+export * from "./src/protocol.ts";
+export * from "./src/testing.ts";
