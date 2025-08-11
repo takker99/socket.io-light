@@ -50,18 +50,17 @@ import { connect } from "@takker/socket.io-light";
 
 const socket = connect("ws://localhost:3000");
 
-// Connect to server
+// Establish the connection (idempotent if already connecting/connected)
 await socket.connect();
 
-// Emit events
-socket.emit("message", { text: "Hello server!" });
+// Emit events (Promise resolves when (optional) ack payload is received)
+await socket.emit("message", { text: "Hello server!" });
 
-// Emit with acknowledgment
-socket.emit("request", data, (response) => {
-  console.log("Server response:", response);
-});
+// Emit with acknowledgment (Promise-based, no callback parameter)
+const response = await socket.emit("request", data);
+console.log("Server response:", response);
 
-// Disconnect
+// Disconnect gracefully
 await socket.disconnect();
 ```
 
@@ -80,12 +79,33 @@ const socket = connect("ws://localhost:3000", {
   compression: {
     enabled: true,
     format: "gzip",
-    threshold: 1024,
+    threshold: 1024, // bytes
   },
 
-  // Connection timeout
+  // Connection / handshake timeout (ms)
   timeout: 10000,
+
+  // Namespace (single namespace focus). Default: "/"
+  namespace: "/chat",
+
+  // Optional query parameters appended to URL
+  query: { token: "abc123" },
+
+  // Optional headers (may be ignored by browsers; useful in custom runtimes)
+  headers: { "X-Custom": "value" },
 });
+```
+
+### WebSocket Injection (Dependency Injection Pattern)
+
+Prefer explicit WebSocket construction when you need custom protocols, headers
+in server environments, or to supply a mock in tests.
+
+```ts ignore
+import { createSocket } from "@takker/socket.io-light";
+
+const ws = new WebSocket("wss://example.com/realtime", ["chat", "v1"]);
+const socket = createSocket(ws, { namespace: "/chat" });
 ```
 
 ### TypeScript Support
@@ -193,11 +213,12 @@ socket.addEventListener("error", (event) => {
 
 ### Acknowledgments
 
+Promise-based instead of callback parameter. The resolved value of the Promise
+is the acknowledgment payload (or `void` if none).
+
 ```ts ignore
-// Same API for emitting with ack
-socket.emit("request", data, (response) => {
-  console.log(response);
-});
+const response = await socket.emit("request", data);
+console.log(response);
 ```
 
 ## License
