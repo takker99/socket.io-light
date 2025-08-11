@@ -303,6 +303,8 @@ src/
   - Engine.IO protocol: https://socket.io/docs/v4/engine-io-protocol/
 - Add reconnection management (exponential backoff; base = `reconnectionDelay`,
   future factor/jitter options)
+  - Follow canonical formulas & ACK policy in
+    [runtime-guidelines.md](./runtime-guidelines.md)
 - Integration with type-safe event system
 
 ### Phase 3: Testing & Optimization
@@ -323,7 +325,9 @@ This interim phase description has been moved to
 ### Type System Implementation Details
 
 For type system implementation details, see the "Type System Design Guidelines"
-section in [coding-conventions.md](./coding-conventions.md).
+section in [coding-conventions.md](./coding-conventions.md). For runtime
+lifecycle rules (reconnection backoff, event naming, ACK id allocation) see
+[runtime-guidelines.md](./runtime-guidelines.md).
 
 ### Current Status
 

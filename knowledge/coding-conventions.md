@@ -39,6 +39,13 @@ quality in Socket.IO Light Client development.
 
 ## TypeScript Coding Conventions
 
+### Runtime Behavior vs Style
+
+Operational runtime rules (reconnection backoff, event naming, ACK id
+allocation) are documented separately in `runtime-guidelines.md` to keep this
+file focused on style & type design. Consult that file before introducing or
+modifying lifecycle logic.
+
 ### 1. Type Safety
 
 - **Strict Type Checking**: Use `strict: true`

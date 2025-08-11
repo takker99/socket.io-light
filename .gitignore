@@ -1,3 +1,4 @@
+knowledge/graph/*.jsonl
 coverage/
 docs/
 dist/
