@@ -1,12 +1,12 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import {
-  PROTOCOL_VERSION,
+  deserialize,
   getFeatures,
   isVersionSupported,
-  serialize,
-  deserialize,
-  validatePacket,
+  PROTOCOL_VERSION,
   type SerializationFormat,
+  serialize,
+  validatePacket,
 } from "../src/protocol.ts";
 import { PacketType } from "../src/types.ts";
 

@@ -5,7 +5,6 @@ import { MockWebSocket } from "../src/testing/mocks.ts";
 // Future reconnection logic test (skipped until implemented).
 Deno.test({
   name: "reconnect: attempts and final failure",
-  ignore: true,
   fn: () => {
     const ws = new MockWebSocket("ws://reconnect");
     const socket = createSocket(ws as unknown as WebSocket, {

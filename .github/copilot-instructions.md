@@ -43,20 +43,22 @@ APIs (no polling, no Node polyfills) while keeping the bundle target within
 ## Knowledge Capture 3‑Layer Model (Invariant)
 
 See `knowledge/knowledge-process.md` for full workflow & formats. High‑level
-immutable intent:
+immutable intent (with explicit aggressive Layer1 capture):
 
-- Layer 1: Ephemeral Graph (DRAFT) – raw observations (atomic facts,
-  decisions-in-progress, questions) stored as line‑delimited JSON (JSONL)
-  entities/relations/observations; duplication (non byte‑identical) is allowed
-  and signals salience; items age after 7 days for review.
+- Layer 1: Ephemeral Graph (DRAFT) – capture EVERYTHING remotely useful: micro
+  facts, heuristics, workflow tips (e.g. "run deno task fix before PR", "JSDoc
+  block must sit directly above method"), partial questions, competing
+  hypotheses. Do not filter for granularity or taxonomy; non byte‑identical
+  duplication is encouraged as a salience signal. Items age after 7 days for
+  promotion review.
 - Layer 2: Stable Knowledge – curated Markdown in `knowledge/`
   (runtime-guidelines, development-plan, api-mapping, etc.) produced via
   promotion; conflicts resolved by diffing latest STABLE rule vs graph deltas.
 - Layer 3: Invariant Guide – this file; only timeless constraints &
   architectural contracts. Promotion Trigger: at minimum before opening a PR;
   may be manually invoked; during promotion verify whether any fact cannot map
-  to existing `EntityType` (if gap, extend taxonomy first). Key Principle: never
-  expand this guide with volatile process steps—place them in
+  to existing `EntityType` (if gap, extend taxonomy first). Do NOT suppress
+  Layer1 capture here; volatile process steps still live in
   `knowledge/knowledge-process.md`.
 
 ## Testing & Tooling (Stable Workflow)

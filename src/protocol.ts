@@ -209,15 +209,38 @@ export interface SocketIOEvents {
  * @param packet - Candidate packet value (post-deserialization).
  */
 export const validatePacket = (packet: unknown): ProtocolValidationResult => {
-  // Temporary stub: minimal structural check (expects object with numeric 'type').
-  if (
-    typeof packet === "object" && packet !== null &&
-    // deno-lint-ignore no-explicit-any
-    typeof (packet as any).type === "number"
-  ) {
-    return { valid: true };
+  // Very small structural validator sufficient for current tests.
+  if (typeof packet !== "object" || packet === null) {
+    return {
+      valid: false,
+      errorType: ProtocolErrorType.INVALID_PACKET,
+      message: "packet not object",
+    };
   }
-  return { valid: false, errorType: ProtocolErrorType.INVALID_PACKET };
+  // deno-lint-ignore no-explicit-any
+  const p: any = packet;
+  if (typeof p.type !== "number") {
+    return {
+      valid: false,
+      errorType: ProtocolErrorType.INVALID_PACKET,
+      message: "missing numeric type",
+    };
+  }
+  if (p.namespace !== undefined && typeof p.namespace !== "string") {
+    return {
+      valid: false,
+      errorType: ProtocolErrorType.INVALID_PACKET,
+      message: "namespace must be string",
+    };
+  }
+  if (p.id !== undefined && typeof p.id !== "number") {
+    return {
+      valid: false,
+      errorType: ProtocolErrorType.INVALID_PACKET,
+      message: "id must be number",
+    };
+  }
+  return { valid: true };
 };
 
 /**

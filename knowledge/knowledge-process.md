@@ -15,12 +15,17 @@ decision quality.
 ## 1. Layer Definitions
 
 - Layer 1 Ephemeral Graph (DRAFT)
-  - Storage: line‑delimited JSON (JSONL) file(s) – each line exactly one object
-    (entity|relation|observation event).
-  - Accept raw, partial, competing, redundant facts. Non‑byte‑identical
-    duplication = salience signal; NEVER dedupe early.
-  - Mutation allowed (append only preferred; corrections via new observation
-    referencing prior id).
+  - AGGRESSIVE CAPTURE: Dump EVERYTHING that might help later: micro facts,
+    heuristics, tiny workflow steps (e.g. "run deno task fix before PR", "JSDoc
+    must sit above method"), partial / conflicting hypotheses, open questions.
+  - No taxonomy / categorization thinking at capture time; pick any reasonable
+    entityType or even reuse one; refinement happens during promotion.
+  - Storage: line‑delimited JSON (JSONL) via memory server tools (one object
+    per line, never manual edit).
+  - Redundancy: Non‑byte‑identical duplication is GOOD (salience signal); NEVER
+    prune or dedupe early.
+  - Mutation: Prefer append new observation with context instead of deletion
+    (except PII/error). Corrections reference earlier observation.
   - Aging: entries older than 7 days without promotion review are flagged for
     review.
 - Layer 2 Stable Knowledge (Markdown)
@@ -202,11 +207,13 @@ view frequency & aging; map frequent items first.
 ## 8. Authoring Heuristics (Agent Instructions)
 
 When capturing:
+  - Bias toward capture over curation; zero penalties for "too small" facts.
 
 - One fact per observation line.
 - Use present tense for RULE & FACT, future tense for TODO.
 - Keep under ~140 chars unless precision requires more.
 - Prefer concrete nouns over pronouns ("ack counter" vs "it").
+  - If you hesitate whether to record something, record it.
 - If uncertain, prefix `PENDING:` inside content.
 
 ## 9. Example Tool Interaction Flow

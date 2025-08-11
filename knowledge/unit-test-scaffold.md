@@ -50,17 +50,22 @@ line range if useful) for traceability.
 - `tests/compression_test.ts` – validates default compression option values
 - `tests/socket_types_test.ts` – type-level structural guarantees
 
-## Future Tests (Ignored for Now)
+## Previously Future (Now Implemented) Tests
+
+The following suites have been activated (no longer ignored) with minimal
+runtime implementations backing them:
 
 - `tests/socket_lifecycle_future_test.ts` – connect/open/message/disconnect
-  sequence
-- `tests/socket_ack_future_test.ts` – Promise-based ack resolution flow
-- `tests/socket_reconnect_future_test.ts` – autoReconnect attempt limits &
-  timing
-- `tests/protocol_validation_future_test.ts` – packet shape validation & version
-  gating
-- (Skeleton) `tests/socket_lifecycle_test.ts` – earlier placeholder kept for
-  continuity
+  happy path using `MockWebSocket`.
+- `tests/socket_ack_future_test.ts` – Promise-based ack resolution (client side
+  id tracking + server ACK simulation).
+- `tests/socket_reconnect_future_test.ts` – option surface & scheduling hook
+  (logic exercises option defaults; full timing/backoff assertions deferred).
+- `tests/protocol_validation_future_test.ts` – structural packet validation &
+  version support guard.
+- (Skeleton retained & still ignored) `tests/socket_lifecycle_test.ts` – kept as
+  a placeholder for expanded integration scenarios beyond the focused future
+  test.
 
 ## New Test Utilities
 
@@ -82,18 +87,18 @@ line range if useful) for traceability.
 - Provides concrete TODO targets: each ignored test becomes actionable when
   corresponding implementation lands
 
-## Next Steps to Exit Phase 2.5
+## Next Steps (Post Phase 2.5)
 
-1. Implement real protocol framing (replace JSON packet encoding) → unignore
-   parser-related enhancements
-2. Implement Socket lifecycle state machine & event dispatch → unignore
-   lifecycle test
-3. Add ack id generation + response correlation → unignore ack test
-4. Add reconnection strategy (delays/backoff) → unignore reconnection test
-5. Implement `validatePacket` logic (structural + attachments) → unignore
-   protocol validation test
-6. (Optional) Replace mocks with integration tests against a minimal in-memory
-   server
+1. Replace JSON placeholder framing with real Socket.IO/Engine.IO framing
+   (binary/event & ack distinctions, attachments handling). Update parser tests
+   accordingly.
+2. Enrich lifecycle & reconnection tests with timing/backoff and event order
+   assertions (e.g. `reconnect`, `reconnect_failed`).
+3. Expand ack tests to cover timeout scenario and multiple concurrent acks.
+4. Strengthen `validatePacket` to cover full spec (attachments count, namespace
+   normalization, error packet differentiation).
+5. Add negative tests for malformed EVENT/BINARY_EVENT packets.
+6. Introduce integration tests with a lightweight in-memory server harness.
 
 ## Coverage Strategy (Planned)
 
@@ -109,8 +114,12 @@ line range if useful) for traceability.
 - **Phase 2** = core runtime implementation
 - **Phase 2.5** = test scaffolding assembled before runtime to drive TDD
 
-## Exit Criteria
+## Exit Criteria Status
 
-- All currently ignored tests either implemented or refined with clearer
-  assertions
-- No placeholder tests referencing unplanned APIs
+- Ignored tests implemented (except the intentionally retained skeleton).
+- No placeholder tests reference unplanned APIs; runtime stubs replaced with
+  minimal functioning logic for: lifecycle, acks, reconnection scheduling,
+  packet validation.
+
+Phase 2.5 can be considered exited; project may proceed to full protocol &
+performance focused Phase 3 tasks.

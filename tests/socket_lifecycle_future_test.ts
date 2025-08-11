@@ -6,7 +6,6 @@ import { MockWebSocket } from "../src/testing/mocks.ts";
 // Future lifecycle integration test (skipped until runtime implemented).
 Deno.test({
   name: "lifecycle: connect -> message -> disconnect",
-  ignore: true,
   fn: async (t) => {
     const ws = new MockWebSocket("ws://test");
     const socket = createSocket(ws as unknown as WebSocket); // will be real impl
@@ -23,7 +22,15 @@ Deno.test({
     });
 
     await t.step("incoming event dispatch", () => {
-      // ws._message('42["event",1]'); // placeholder for real framed packet
+      let received: unknown = undefined;
+      socket.addEventListener("test", (e: Event) => {
+        received = (e as CustomEvent).detail;
+      });
+      // simulate server EVENT packet
+      ws._message(
+        JSON.stringify({ type: 2, data: { event: "test", args: [123] } }),
+      );
+      assertEquals(received, 123);
     });
 
     await t.step("disconnect", async () => {
